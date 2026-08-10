@@ -50,17 +50,24 @@ async function create(req, res) {
             });
         }
 
+        const gambar = req.file
+            ? req.file.filename
+            : null;
+
         const komik = await Komik.create({
             judul,
             sinopsis,
             tahun_terbit,
+            gambar,
             penulis_Id: penulis_id
         });
 
-        if (genre_ids && genre_ids.length > 0) {
+        if (genre_ids) {
             const genres = await Genre.findAll({
                 where: {
-                    id: genre_ids
+                    id: Array.isArray(genre_ids)
+                        ? genre_ids
+                        : [genre_ids]
                 }
             });
 
@@ -116,17 +123,24 @@ async function update(req, res) {
             });
         }
 
+        const gambar = req.file
+            ? req.file.filename
+            : komik.gambar;
+
         await komik.update({
             judul,
             sinopsis,
             tahun_terbit,
+            gambar,
             penulis_Id: penulis_id
         });
 
         if (genre_ids) {
             const genres = await Genre.findAll({
                 where: {
-                    id: genre_ids
+                    id: Array.isArray(genre_ids)
+                        ? genre_ids
+                        : [genre_ids]
                 }
             });
 
